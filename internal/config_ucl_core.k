@@ -1,4 +1,4 @@
-namespace core;
+namespace config_ucl_core;
 
 import std;
 

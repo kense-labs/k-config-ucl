@@ -1,7 +1,7 @@
 namespace config_ucl;
 
 import std;
-import .internal.core;
+import .internal.config_ucl_core;
 
 struct UclField {
     key: u8[..47] = "",
@@ -40,16 +40,16 @@ fn lookup_num(obj: UclObject&, key: const u8[:]) -> i64, bool {
 
 fn read_object(obj: UclObject&, src: const u8[:]) -> i64 {
     var next = UclObject { .. };
-    var body = core::trim_ws(src);
+    var body = config_ucl_core::trim_ws(src);
     if body.len >= 2 && body[0] == 123 && body[body.len - 1] == 125 {
-        body = core::trim_ws(body[1..body.len - 1]);
+        body = config_ucl_core::trim_ws(body[1..body.len - 1]);
     }
     if body.len == 0 {
         obj = next;
         return 0;
     }
     for raw in split(body, '\n') {
-        let line = core::trim_ws(raw);
+        let line = config_ucl_core::trim_ws(raw);
         if line.len == 0 || line[0] == 35 {
             continue;
         }
@@ -63,8 +63,8 @@ fn read_object(obj: UclObject&, src: const u8[:]) -> i64 {
         if sep <= 0 {
             return 1;
         }
-        let k = core::trim_ws(line[..sep]);
-        let v = core::trim_ws(line[sep + 1..]);
+        let k = config_ucl_core::trim_ws(line[..sep]);
+        let v = config_ucl_core::trim_ws(line[sep + 1..]);
         if k.len == 0 || k.len > 47 || v.len == 0 {
             return 1;
         }
@@ -72,7 +72,7 @@ fn read_object(obj: UclObject&, src: const u8[:]) -> i64 {
         if exists {
             return 3;
         }
-        let base, consumed = core::parse_uint_prefix(v);
+        let base, consumed = config_ucl_core::parse_uint_prefix(v);
         if consumed == 0 {
             return 1;
         }
@@ -81,7 +81,7 @@ fn read_object(obj: UclObject&, src: const u8[:]) -> i64 {
             if consumed + 1 != v.len {
                 return 2;
             }
-            let mult = core::unit_multiplier(v[consumed]);
+            let mult = config_ucl_core::unit_multiplier(v[consumed]);
             if mult <= 0 {
                 return 2;
             }
