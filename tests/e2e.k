@@ -17,5 +17,18 @@ fn main() {
     // Duplicate key rejected
     var o2 = config_ucl::UclObject { .. };
     assert(config_ucl::read_object(o2, "a=1\na=2") == 3);
+
+    // Empty object, comments, m/g/s units, syntax errors, capacity, diagnostics
+    assert(config_ucl::read_object(o2, "{}") == 0 && o2.count == 0);
+    assert(config_ucl::read_object(o2, "# c\n\nm = 1m\ng = 2g\ns = 3s\n") == 0 && o2.count == 3);
+    assert(config_ucl::read_object(o2, "nosep") == 1);
+    assert(config_ucl::read_object(o2, "a = ") == 1);
+    assert(config_ucl::read_object(o2, "a = xyz") == 1);
+    assert(config_ucl::read_object(o2, "a = 4kb") == 2);
+    assert(config_ucl::read_object(o2, "k0=1\nk1=1\nk2=1\nk3=1\nk4=1\nk5=1\nk6=1\nk7=1\nk8=1\nk9=1\nk10=1\nk11=1\nk12=1\nk13=1\nk14=1\nk15=1\nk16=1\nk17=1\nk18=1\nk19=1\nk20=1\nk21=1\nk22=1\nk23=1\nk24=1\nk25=1\nk26=1\nk27=1\nk28=1\nk29=1\nk30=1\nk31=1\nk32=1") == 4);
+    assert(config_ucl::ucl_diagnostic(0) == "ok");
+    assert(config_ucl::ucl_diagnostic(1) == "syntax_error");
+    assert(config_ucl::ucl_diagnostic(3) == "duplicate_key");
+    assert(config_ucl::ucl_diagnostic(4) == "capacity_exceeded");
     print("E2E OK");
 }
