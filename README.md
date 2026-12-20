@@ -1,6 +1,6 @@
 # k-config-ucl
 
-K0216 · 通用配置语言读取 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0216 · 通用配置语言读取 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 UCL 通用配置语言解析，支持 =/: 分隔、容量单位后缀 (k/m/g) 与时长后缀 (s/m/h)，拒绝非法单位与溢出。
 
@@ -11,7 +11,7 @@ UCL 通用配置语言解析，支持 =/: 分隔、容量单位后缀 (k/m/g) �
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import config_ucl;`：
 
 ```sh
-k add kense-labs/k-config-ucl --version "^0.1.0"
+k add kense-labs/k-config-ucl --version "^0.1.1"
 k lock
 k audit
 ```
