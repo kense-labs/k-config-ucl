@@ -2,19 +2,24 @@ namespace config_ucl_core;
 
 import std;
 
-fn trim_ws(s: const u8[:]) -> const u8[:] {
+inline fn _k_sub(b: const u8[:], a: i64, c: i64) -> const u8[:] {
+    let lo = if a < 0 { 0 } else if a > b.len { b.len } else { a };
+    let hi = if c < lo { lo } else if c > b.len { b.len } else { c };
+    return b[lo..hi];
+}
+inline fn trim_ws(s: const u8[:]) -> const u8[:] {
     var a: i64 = 0;
     var b = s.len;
     while a < b && (s[a] == 32 || s[a] == 9 || s[a] == 13 || s[a] == 10) {
         a += 1;
     }
-    while b > a && (s[b - 1] == 32 || s[b - 1] == 9 || s[b - 1] == 13 || s[b - 1] == 10 || s[b - 1] == 59) {
+    while b > a && b > 0 && b <= s.len && (s[b - 1] == 32 || s[b - 1] == 9 || s[b - 1] == 13 || s[b - 1] == 10 || s[b - 1] == 59) {
         b -= 1;
     }
-    return s[a..b];
+    return _k_sub(s[..], a, b);
 }
 
-fn unit_multiplier(u: u8) -> i64 {
+inline fn unit_multiplier(u: u8) -> i64 {
     if u == 107 || u == 75 {
         return 1024;
     }
@@ -33,7 +38,7 @@ fn unit_multiplier(u: u8) -> i64 {
     return 0;
 }
 
-fn parse_uint_prefix(s: const u8[:]) -> i64, i64 {
+inline fn parse_uint_prefix(s: const u8[:]) -> i64, i64 {
     var i:   i64 = 0;
     var acc: i64 = 0;
     while i < s.len && s[i] >= 48 && s[i] <= 57 {

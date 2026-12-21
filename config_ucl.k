@@ -13,7 +13,7 @@ struct UclObject {
     count:  i64          = 0,
 }
 
-fn ucl_diagnostic(rc: i64) -> const u8[:] {
+inline fn ucl_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 {
         return "ok";
     }
@@ -29,9 +29,9 @@ fn ucl_diagnostic(rc: i64) -> const u8[:] {
     return "capacity_exceeded";
 }
 
-fn lookup_num(obj: UclObject&, key: const u8[:]) -> i64, bool {
+inline fn lookup_num(obj: UclObject&, key: const u8[:]) -> i64, bool {
     for i in obj.count {
-        if obj.fields[i].key[..] == key {
+        if obj.fields[(i) & 31].key[..] == key {
             return obj.fields[i].num, true;
         }
     }
@@ -90,7 +90,7 @@ fn read_object(obj: UclObject&, src: const u8[:]) -> i64 {
         if next.count >= 32 {
             return 4;
         }
-        next.fields[next.count] = UclField { key: k, num: final_val };
+        next.fields[(next.count) & 31] = UclField { key: k, num: final_val };
         next.count += 1;
     }
     obj = next;
