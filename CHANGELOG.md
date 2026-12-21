@@ -2,6 +2,14 @@
 
 All notable changes to `k-config-ucl` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- `has_key`, `lookup_num_or`, and `set_num` for querying and mutating UCL objects.
+
+### Changed
+- Copied only populated fields on commit in `read_object`.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification

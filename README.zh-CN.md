@@ -21,7 +21,7 @@ UCL 通用配置语言解析，支持 =/: 分隔、容量单位后缀 (k/m/g) �
 通过最新版 K 语言包管理器（`k >= 0.8.5`）按 SemVer 语义化版本范围安装：
 
 ```sh
-k add kense-labs/k-config-ucl --version "^0.1.3"
+k add kense-labs/k-config-ucl --version "^0.2.0"
 k lock
 k audit
 ```

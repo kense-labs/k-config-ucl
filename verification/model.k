@@ -40,10 +40,17 @@ fn main() {
                 let rc = config_ucl::read_object(obj, s[..]);
                 let actual = rc == 0;
                 let v, found = config_ucl::lookup_num(obj, "mem");
-                let post = if expected { found && v == 2 * mult } else { !found && rc != 0 };
+                let post = if expected {
+                    found && v == 2 * mult && config_ucl::has_key(obj, "mem") && config_ucl::lookup_num_or(obj, "none", -1) == -1
+                } else {
+                    !found && rc != 0
+                };
                 law(idx, expected, actual, post);
                 idx += 1;
             }
         }
     }
+    var o = config_ucl::UclObject { .. };
+    let rc_s = config_ucl::set_num(o, "k", 42);
+    law(idx, true, rc_s == 0, config_ucl::lookup_num_or(o, "k", 0) == 42);
 }

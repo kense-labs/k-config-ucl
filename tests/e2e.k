@@ -8,11 +8,16 @@ fn main() {
     let c, ok_c = config_ucl::lookup_num(obj, "cache");
     let t, ok_t = config_ucl::lookup_num(obj, "timeout");
     assert(ok_c && c == 4096 && ok_t && t == 7200);
+    assert(config_ucl::has_key(obj, "cache") && !config_ucl::has_key(obj, "missing"));
+    assert(config_ucl::lookup_num_or(obj, "cache", 0) == 4096 && config_ucl::lookup_num_or(obj, "missing", 99) == 99);
+    assert(config_ucl::set_num(obj, "retries", 5) == 0 && config_ucl::lookup_num_or(obj, "retries", 0) == 5);
+    assert(config_ucl::set_num(obj, "extra", 7) == 0 && obj.count == 4);
+    assert(config_ucl::set_num(obj, "", 1) == 1);
 
     // Invalid unit rejected without modifying obj
     let rc_bad = config_ucl::read_object(obj, "cache = 4z");
     assert(rc_bad == 2 && config_ucl::ucl_diagnostic(rc_bad) == "invalid_unit");
-    assert(obj.count == 3);
+    assert(obj.count == 4);
 
     // Duplicate key rejected
     var o2 = config_ucl::UclObject { .. };

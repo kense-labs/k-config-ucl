@@ -3,7 +3,11 @@
 建议导入名为 `config_ucl`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-read_object(input, options) -> Result
+read_object(obj, src) -> i64
+lookup_num(obj, key) -> (i64, bool)
+has_key(obj, key) -> bool
+lookup_num_or(obj, key, fallback) -> i64
+set_num(obj, key, num) -> i64
 ucl_diagnostic(error) -> Diagnostic
 ```
 

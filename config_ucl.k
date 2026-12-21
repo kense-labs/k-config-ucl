@@ -32,10 +32,46 @@ inline fn ucl_diagnostic(rc: i64) -> const u8[:] {
 inline fn lookup_num(obj: UclObject&, key: const u8[:]) -> i64, bool {
     for i in obj.count {
         if obj.fields[(i) & 31].key[..] == key {
-            return obj.fields[i].num, true;
+            return obj.fields[(i) & 31].num, true;
         }
     }
     return 0, false;
+}
+
+inline fn has_key(obj: UclObject&, key: const u8[:]) -> bool {
+    for i in obj.count {
+        if obj.fields[(i) & 31].key[..] == key {
+            return true;
+        }
+    }
+    return false;
+}
+
+inline fn lookup_num_or(obj: UclObject&, key: const u8[:], fallback: i64) -> i64 {
+    for i in obj.count {
+        if obj.fields[(i) & 31].key[..] == key {
+            return obj.fields[(i) & 31].num;
+        }
+    }
+    return fallback;
+}
+
+fn set_num(obj: UclObject&, key: const u8[:], num: i64) -> i64 {
+    if key.len == 0 || key.len > 47 {
+        return 1;
+    }
+    for i in obj.count {
+        if obj.fields[(i) & 31].key[..] == key {
+            obj.fields[(i) & 31].num = num;
+            return 0;
+        }
+    }
+    if obj.count >= 32 {
+        return 4;
+    }
+    obj.fields[(obj.count) & 31] = UclField { key: key, num: num };
+    obj.count += 1;
+    return 0;
 }
 
 fn read_object(obj: UclObject&, src: const u8[:]) -> i64 {
@@ -45,7 +81,7 @@ fn read_object(obj: UclObject&, src: const u8[:]) -> i64 {
         body = config_ucl_core::trim_ws(body[1..body.len - 1]);
     }
     if body.len == 0 {
-        obj = next;
+        obj.count = 0;
         return 0;
     }
     for raw in split(body, '\n') {
@@ -93,6 +129,9 @@ fn read_object(obj: UclObject&, src: const u8[:]) -> i64 {
         next.fields[(next.count) & 31] = UclField { key: k, num: final_val };
         next.count += 1;
     }
-    obj = next;
+    for i in next.count {
+        obj.fields[(i) & 31] = next.fields[(i) & 31];
+    }
+    obj.count = next.count;
     return 0;
 }
